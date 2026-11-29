@@ -95,8 +95,10 @@ public sealed class UltraSword() : KirbyCard(2, CardType.Attack, CardRarity.Rare
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay cardPlay)
     {
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay).Targeting(cardPlay.Target!)
-            .WithHitFx("vfx/vfx_giant_horizontal_slash").Execute(ctx);
+        KirbyFx.PlaySuperAbilitySound();
+        await UltraKnockout.During(Owner.Creature, () => DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, cardPlay).Targeting(cardPlay.Target!)
+            .WithHitFx("vfx/vfx_giant_horizontal_slash").Execute(ctx));
 
         if (!CopyAbilities.Has(Owner, [CopyAbilityKind.Sword]))
             await CopyAbilities.Gain(ctx, Owner, CopyAbilityKind.Sword, upgraded: false, this);
@@ -125,7 +127,7 @@ public sealed class UltraSword() : KirbyCard(2, CardType.Attack, CardRarity.Rare
     }
 }
 
-/// <summary>究极火龙 (3 cost): Exhaust. Gain the Fire copy ability, then deal 5(7) damage for each Burn you have. Fire: Retain; afterwards move Burns from the discard pile to hand until it is full.</summary>
+/// <summary>究极火龙 (Monster Flame, 3 cost): Exhaust. Gain the Fire copy ability, then deal 5(7) damage for each Burn you have. Fire: Retain; afterwards move Burns from the discard pile to hand until it is full. The hit lands as the fire dragon flies in (KirbyFx.MonsterFlame).</summary>
 [RegisterCard(typeof(KirbyCardPool))]
 public sealed class DragonStorm() : KirbyCard(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
@@ -148,10 +150,13 @@ public sealed class DragonStorm() : KirbyCard(3, CardType.Attack, CardRarity.Rar
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay cardPlay)
     {
+        KirbyFx.PlaySuperAbilitySound();
         await CopyAbilities.Gain(ctx, Owner, CopyAbilityKind.Fire, upgraded: false, this);
 
-        await DamageCmd.Attack(DynamicVars.CalculatedDamage).FromCard(this, cardPlay).Targeting(cardPlay.Target!)
-            .WithHitFx("vfx/vfx_fire_burst", KirbyFx.FireSfx).Execute(ctx);
+        await KirbyFx.MonsterFlame(cardPlay.Target!);
+        await UltraKnockout.During(Owner.Creature, () => DamageCmd.Attack(DynamicVars.CalculatedDamage)
+            .FromCard(this, cardPlay).Targeting(cardPlay.Target!)
+            .WithHitFx("vfx/vfx_fire_burst", KirbyFx.FireSfx).Execute(ctx));
 
         if (!SynergyActive)
             return;
@@ -186,6 +191,7 @@ public sealed class SnowBowl() : KirbyCard(2, CardType.Skill, CardRarity.Rare, T
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay cardPlay)
     {
+        KirbyFx.PlaySuperAbilitySound();
         var heldIce = SynergyActive;
 
         bool CanFreeze(CardModel card) => card is not IceBlock || (IsUpgraded && !card.IsUpgraded);

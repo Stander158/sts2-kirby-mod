@@ -42,6 +42,10 @@ internal static class KirbyFx
     public const string BeamSound = "beam.wav";
     public const string TimeChargeBeamSound = "time_charge_beam.wav";
 
+    /// <summary>The Super Ability sounds (Return to Dream Land): the rare Ultra cards play one of them at random.</summary>
+    public static readonly string[] SuperAbilitySounds =
+        ["super_ability_attack1.wav", "super_ability_attack2.wav", "super_ability_gotten.wav"];
+
     /// <summary>Played by the character select screen, which only takes an event path (registered in Entry).</summary>
     public const string SelectSfx = "event:/sfx/kirby/select";
     public const string SelectSound = "select.wav";
@@ -59,6 +63,10 @@ internal static class KirbyFx
         var sfxVolume = SaveManager.Instance.SettingsSave.VolumeSfx;
         FmodStudioStreamingFiles.TryPlayResourceSound(SoundFolder + file, SoundVolume * sfxVolume * sfxVolume);
     }
+
+    /// <summary>One of the Super Ability sounds, picked at random (purely cosmetic, not the game's RNG).</summary>
+    public static void PlaySuperAbilitySound() =>
+        PlaySound(SuperAbilitySounds[Random.Shared.Next(SuperAbilitySounds.Length)]);
 
     /// <summary>Plasma attacks: a lightning strike with its sound.</summary>
     public static AttackCommand WithLightningHit(this AttackCommand attack) =>
@@ -151,6 +159,50 @@ internal static class KirbyFx
         };
         container.AddChildSafely(star);
         await Cmd.Wait(Math.Max(hitDistance, 0f) / speed);
+    }
+
+    /// <summary>Monster Flame's fire dragon (1280 x 479), with Kirby cut out.</summary>
+    public const string MonsterFlameTexture = "res://KirbyMod/images/vfx/monster_flame.png";
+
+    /// <summary>
+    /// Monster Flame: wind blows from left to right across the screen (Whirlwind's streaks) while the fire dragon flies
+    /// straight through at a constant speed, in from the left edge and out of the right edge, without stopping. Returns
+    /// when its head reaches <paramref name="target" />, so the hit lands then; the dragon and the wind carry on.
+    /// </summary>
+    public static async Task MonsterFlame(Creature target)
+    {
+        var room = NCombatRoom.Instance;
+        if (room == null || NonInteractiveMode.IsActive)
+            return;
+
+        room.CombatVfxContainer.AddChildSafely(NHorizontalLinesVfx.Create(new Color("FFFFFF80"), 1.4));
+
+        var targetNode = room.GetCreatureNode(target);
+        if (targetNode == null || !ResourceLoader.Exists(MonsterFlameTexture))
+            return;
+
+        const float scale = 1.15f;
+        const float headX = 540f;   // the snout's tip, right of the picture's centre
+        const float speed = 3600f;  // px per second
+        var texture = ResourceLoader.Load<Texture2D>(MonsterFlameTexture);
+        var halfWidth = texture.GetWidth() * scale / 2f;
+        var visible = room.GetViewport().GetVisibleRect();
+        var aim = targetNode.Hitbox.GetGlobalRect().GetCenter();
+        var start = new Vector2(visible.Position.X - halfWidth - 50f, aim.Y);
+        var end = new Vector2(visible.End.X + halfWidth + 50f, aim.Y);
+        var hitAt = Math.Max(aim.X - headX * scale - start.X, 0f) / speed;
+
+        var container = room.CombatVfxContainer;
+        var toLocal = container.GetGlobalTransform().AffineInverse();
+        var dragon = new Sprite2D { Texture = texture, Position = toLocal * start, Scale = Vector2.One * scale };
+        dragon.TreeEntered += () =>
+        {
+            var tween = dragon.CreateTween();
+            tween.TweenProperty(dragon, "position", toLocal * end, (end.X - start.X) / speed);
+            tween.TweenCallback(Callable.From(dragon.QueueFree));
+        };
+        container.AddChildSafely(dragon);
+        await Cmd.Wait(hitAt);
     }
 
     /// <summary>

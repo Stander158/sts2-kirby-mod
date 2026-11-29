@@ -18,7 +18,7 @@ using STS2RitsuLib.Interop.AutoRegistration;
 namespace KirbyMod.Cards;
 
 /// <summary>
-/// 深度睡眠 (Deep Sleep): Rare power, 0. Gain 1 Slumber and add a Sleep Ability card to hand. Upgraded: the card is
+/// 深度睡眠 (Deep Sleep): Uncommon power, 0. Gain 1 Slumber and add a Sleep Ability card to hand. Upgraded: the card is
 /// Sleep Ability+ and you also gain 3 Ability Conservation (each one keeps Sleep through one unblocked hit).
 /// </summary>
 [RegisterCard(typeof(KirbyCardPool))]
@@ -29,10 +29,14 @@ public sealed class DeepSleep() : KirbyCard(0, CardType.Power, CardRarity.Uncomm
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => IsUpgraded
         ?
         [
-            HoverTipFactory.FromPower<KirbySlumberPower>(), HoverTipFactory.FromCard<SleepAbility>(true),
-            HoverTipFactory.FromPower<AbilityConservationPower>(),
+            HoverTipFactory.FromPower<KirbySlumberPower>(), HoverTipFactory.FromPower<SweetDreamsPower>(),
+            HoverTipFactory.FromCard<SleepAbility>(true), HoverTipFactory.FromPower<AbilityConservationPower>(),
         ]
-        : [HoverTipFactory.FromPower<KirbySlumberPower>(), HoverTipFactory.FromCard<SleepAbility>()];
+        :
+        [
+            HoverTipFactory.FromPower<KirbySlumberPower>(), HoverTipFactory.FromPower<SweetDreamsPower>(),
+            HoverTipFactory.FromCard<SleepAbility>(),
+        ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay cardPlay)
     {

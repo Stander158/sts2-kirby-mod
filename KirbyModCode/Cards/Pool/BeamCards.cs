@@ -146,14 +146,15 @@ public sealed class UltimateBeam() : KirbyCard(2, CardType.Attack, CardRarity.Ra
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay cardPlay)
     {
+        KirbyFx.PlaySuperAbilitySound();
         var target = cardPlay.Target!;
         var hadBeam = CopyAbilities.Has(Owner, [CopyAbilityKind.Beam]);
 
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+        await UltraKnockout.During(Owner.Creature, () => DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, cardPlay)
             .Targeting(target)
             .WithBeam(Owner.Creature, () => [target], impact: true)
-            .Execute(ctx);
+            .Execute(ctx));
 
         var stasis = false;
         if (target.IsAlive)
