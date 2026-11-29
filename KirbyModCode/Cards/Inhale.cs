@@ -10,7 +10,7 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace KirbyMod.Cards;
 
-/// <summary>吸入: 1-cost, Exhaust. Upgrade adds Retain, and the Spit Star / Swallow it gives are upgraded.</summary>
+/// <summary>吸入: 1-cost, Exhaust. Upgrade adds Retain and Innate, and the Spit Star / Swallow it gives are upgraded.</summary>
 [RegisterCard(typeof(KirbyCardPool))]
 [RegisterCharacterStarterCard(typeof(Kirby), 1, Order = 30)]
 [RegisterArchaicToothTranscendence(typeof(UltimateInhale))]
@@ -53,5 +53,6 @@ public sealed class Inhale() : ModCardTemplate(1, CardType.Skill, CardRarity.Bas
     protected override void OnUpgrade()
     {
         AddKeyword(CardKeyword.Retain);
+        AddKeyword(CardKeyword.Innate);
     }
 }

@@ -102,7 +102,7 @@ public sealed class DescendingSlash() : KirbyCard(1, CardType.Attack, CardRarity
 
 /// <summary>马赫龙卷风: 0 cost, deal 3(4). Sword: Retain, +2(3). Whenever you play another Sword attack, return it from the discard pile to hand.</summary>
 [RegisterCard(typeof(KirbyCardPool))]
-public sealed class MachTornado() : KirbyCard(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
+public sealed class MachTornado() : KirbyCard(0, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     public override IReadOnlyList<CopyAbilityKind> SynergyAbilities => [CopyAbilityKind.Sword];
 

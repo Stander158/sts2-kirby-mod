@@ -22,8 +22,8 @@ public sealed class IceBreath() : KirbyCard(0, CardType.Attack, CardRarity.Commo
     {
         if (PileType.Hand.GetPile(Owner).Cards.Count > 0)
         {
-            var chosen = await CardSelectCmd.FromHand(ctx, Owner, new CardSelectorPrefs(SelectionScreenPrompt, 1), null,
-                this);
+            var chosen = await CardSelectCmd.FromHand(ctx, Owner,
+                new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 1), null, this);
             foreach (var card in chosen.ToList())
                 await CardCmd.Exhaust(ctx, card);
         }

@@ -57,13 +57,13 @@ public sealed class Frost() : KirbyCard(0, CardType.Skill, CardRarity.Uncommon, 
     }
 }
 
-/// <summary>火球 (attack): deal 18(26), add 2 Burns to hand. Fire: Retain.</summary>
+/// <summary>火球 (attack): deal 15(21), add 1 Burn to hand. Fire: Retain.</summary>
 [RegisterCard(typeof(KirbyCardPool))]
 public sealed class KirbyFireball() : KirbyCard(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     public override IReadOnlyList<CopyAbilityKind> SynergyAbilities => [CopyAbilityKind.Fire];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(18, ValueProp.Move), new CardsVar(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(15, ValueProp.Move), new CardsVar(1)];
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromCard<Burn>()];
 
@@ -76,7 +76,7 @@ public sealed class KirbyFireball() : KirbyCard(1, CardType.Attack, CardRarity.U
             await CardPileCmd.AddGeneratedCardToCombat(KirbyMouth.CreateCard<Burn>(Owner, false), PileType.Hand, Owner);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(8);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(6);
 }
 
 /// <summary>究极剑斩: Exhaust. Deal 17(24); Vigor affects this card 3(5) times; then gain Sword if not held. Sword: Retain, Replay 1.</summary>

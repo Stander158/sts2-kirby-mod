@@ -89,7 +89,7 @@ public sealed class SweetDreamsPower : ModPowerTemplate
     }
 }
 
-/// <summary>篝火: this combat, Burns played while holding Fire deal Amount more damage (see <see cref="FirePower" />).</summary>
+/// <summary>篝火+: this combat, Burns played while holding Fire deal Amount more damage (see <see cref="FirePower" />).</summary>
 [RegisterPower]
 public sealed class BonfirePower : ModPowerTemplate
 {
@@ -98,6 +98,24 @@ public sealed class BonfirePower : ModPowerTemplate
     public override PowerType Type => PowerType.Buff;
 
     public override PowerStackType StackType => PowerStackType.Counter;
+}
+
+/// <summary>篝火: this turn, Burns played while holding Fire deal Amount more damage; removed at the end of your turn.</summary>
+[RegisterPower]
+public sealed class BonfireTurnPower : ModPowerTemplate
+{
+    public override PowerAssetProfile AssetProfile => KirbyPowerIcons.Placeholder("inferno_power");
+
+    public override PowerType Type => PowerType.Buff;
+
+    public override PowerStackType StackType => PowerStackType.Counter;
+
+    public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side,
+        IEnumerable<Creature> participants)
+    {
+        if (side == CombatSide.Player)
+            await PowerCmd.Remove(this);
+    }
 }
 
 /// <summary>

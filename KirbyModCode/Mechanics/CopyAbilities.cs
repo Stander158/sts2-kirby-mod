@@ -277,7 +277,9 @@ public static class CopyAbilities
     /// Gives Kirby the copy ability <paramref name="kind" />. Without Smash Bros. Kirby the previous abilities are lost
     /// first (their cards exhausted); with it they stay, and regaining a held ability repeats its on-gain effect.
     /// Under Super Ability its on-gain effects are doubled (tripled under Super Ability+): the ability's own effect and
-    /// the cards it hands out, not Drop Ability or the "whenever you gain a copy ability" effects (Galaxy Wish, Enhanced Inhale). While Kirby holds Void nothing else can be gained: he gets Ability Lock instead.
+    /// the cards it hands out, not Drop Ability or the "whenever you gain a copy ability" effects (Galaxy Wish, Enhanced Inhale).
+    /// Void is not affected by Super Ability and does not use it up. While Kirby holds Void nothing else can be gained:
+    /// he gets Ability Lock instead.
     /// </summary>
     public static async Task Gain(PlayerChoiceContext ctx, Player player, CopyAbilityKind kind, bool upgraded,
         CardModel? source, PileType dropAbilityPile = PileType.Hand, bool keepOthers = false, bool allowEndTurn = true)
@@ -291,8 +293,12 @@ public static class CopyAbilities
         if (kind != CopyAbilityKind.Sleep)
             KirbyFx.PlaySound(KirbyFx.AbilityGainSound);
 
+        // Void ignores Super Ability: no bonus, and the stack is kept.
         var times = 1;
-        if (kirby.GetPower<SuperAbilityPlusPower>() is { } superPlus)
+        if (kind == CopyAbilityKind.Void)
+        {
+        }
+        else if (kirby.GetPower<SuperAbilityPlusPower>() is { } superPlus)
         {
             times = 3;
             await PowerCmd.Decrement(superPlus);

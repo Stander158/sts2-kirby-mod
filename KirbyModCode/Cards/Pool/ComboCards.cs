@@ -1,6 +1,7 @@
 using KirbyMod.Characters;
 using KirbyMod.Mechanics;
 using KirbyMod.Powers;
+using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -21,7 +22,7 @@ namespace KirbyMod.Cards;
 /// Sleep Ability+ and you also gain 3 Ability Conservation (each one keeps Sleep through one unblocked hit).
 /// </summary>
 [RegisterCard(typeof(KirbyCardPool))]
-public sealed class DeepSleep() : KirbyCard(0, CardType.Power, CardRarity.Rare, TargetType.Self)
+public sealed class DeepSleep() : KirbyCard(0, CardType.Power, CardRarity.Uncommon, TargetType.Self)
 {
     private const int UpgradedConservation = 3;
 
@@ -149,15 +150,18 @@ public sealed class RocketStart() : KirbyCard(2, CardType.Power, CardRarity.Rare
 }
 
 /// <summary>
-/// 篝火 (Bonfire): Common skill, 1. Every Curse and Status (but Burns) in hand, draw and discard pile becomes an Ethereal
-/// Burn. Fire: Retain; this combat, Burns played deal 5(8) more damage.
+/// 篝火 (Bonfire): Common skill, 1. Exhaust a card in hand and gain energy equal to its current cost (X cost: your
+/// energy; unplayable: 0). Upgraded: then draw 1. Fire: Retain; this turn (upgraded: this combat), Burns played deal 4
+/// more damage.
 /// </summary>
 [RegisterCard(typeof(KirbyCardPool))]
 public sealed class Bonfire() : KirbyCard(1, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
+    private const int UpgradedDraw = 1;
+
     public override IReadOnlyList<CopyAbilityKind> SynergyAbilities => [CopyAbilityKind.Fire];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("BurnBonus", 5)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("BurnBonus", 4)];
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         [HoverTipFactory.FromCard<Burn>(), HoverTipFactory.FromPower(CopyAbilities.CanonicalPower(CopyAbilityKind.Fire))];
@@ -165,27 +169,32 @@ public sealed class Bonfire() : KirbyCard(1, CardType.Skill, CardRarity.Common, 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay cardPlay)
     {
         var synergy = SynergyActive;
-        var fire = CopyAbilities.Has(Owner, [CopyAbilityKind.Fire]);
 
-        var cards = KirbyMouth.LivePiles
-            .SelectMany(pile => pile.GetPile(Owner).Cards)
-            .Where(card => card.Type is CardType.Curse or CardType.Status && card is not Burn && card.IsTransformable)
-            .ToList();
-        foreach (var card in cards)
+        if (PileType.Hand.GetPile(Owner).Cards.Count > 0)
         {
-            var burn = KirbyMouth.CreateCard<Burn>(Owner, upgraded: false);
-            burn.AddKeyword(CardKeyword.Ethereal);
-            await CardCmd.Transform(card, burn);
-            if (fire)
-                burn.RemoveKeyword(CardKeyword.Unplayable);
+            var chosen = await CardSelectCmd.FromHand(ctx, Owner,
+                new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 1), null, this);
+            foreach (var card in chosen.ToList())
+            {
+                var energy = card.EnergyCost.GetAmountToSpend();
+                await CardCmd.Exhaust(ctx, card);
+                if (energy > 0)
+                    await PlayerCmd.GainEnergy(energy, Owner);
+            }
         }
 
-        if (synergy)
-            await PowerCmd.Apply<BonfirePower>(ctx, Owner.Creature, DynamicVars["BurnBonus"].BaseValue, Owner.Creature,
-                this);
-    }
+        if (IsUpgraded)
+            await CardPileCmd.Draw(ctx, UpgradedDraw, Owner);
 
-    protected override void OnUpgrade() => DynamicVars["BurnBonus"].UpgradeValueBy(3);
+        if (!synergy)
+            return;
+
+        var bonus = DynamicVars["BurnBonus"].BaseValue;
+        if (IsUpgraded)
+            await PowerCmd.Apply<BonfirePower>(ctx, Owner.Creature, bonus, Owner.Creature, this);
+        else
+            await PowerCmd.Apply<BonfireTurnPower>(ctx, Owner.Creature, bonus, Owner.Creature, this);
+    }
 }
 
 /// <summary>火焰缠身 (Flame Mantle): Uncommon power, 2(1). Whenever a Status enters your discard pile, draw 1. Fire: Retain.</summary>

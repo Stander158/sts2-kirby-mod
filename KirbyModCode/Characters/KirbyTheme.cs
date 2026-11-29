@@ -1,4 +1,5 @@
 using Godot;
+using MegaCrit.Sts2.Core.Localization;
 
 namespace KirbyMod.Characters;
 
@@ -15,4 +16,12 @@ public static class KirbyTheme
 
     public const string BigEnergyIcon = CharacterImages + "energy_big.png";
     public const string TextEnergyIcon = CharacterImages + "energy_text.png";
+
+    /// <summary>
+    /// Loc variable for Kirby's energy icon in power text: {KirbyEnergyPrefix:energyIcons(1)}. The game's own
+    /// {energyPrefix} falls back to the colorless icon in canonical tips outside a run (card library).
+    /// </summary>
+    public const string EnergyPrefixVar = "KirbyEnergyPrefix";
+
+    public static void AddEnergyPrefix(LocString text) => text.Add(EnergyPrefixVar, EnergyColorName);
 }

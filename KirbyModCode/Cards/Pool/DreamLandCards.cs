@@ -104,7 +104,7 @@ public sealed class FountainOfDreams() : KirbyCard(0, CardType.Skill, CardRarity
 
 /// <summary>镜之大迷宫: an enemy intending to attack deals 0 with its attacks this turn and gains that much Block instead. Upgrade: cost 1.</summary>
 [RegisterCard(typeof(KirbyCardPool))]
-public sealed class MirrorLabyrinth() : KirbyCard(2, CardType.Skill, CardRarity.Uncommon, TargetType.AnyEnemy)
+public sealed class MirrorLabyrinth() : KirbyCard(2, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy)
 {
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay cardPlay)
     {

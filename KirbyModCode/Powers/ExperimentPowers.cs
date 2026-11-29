@@ -1,3 +1,4 @@
+using KirbyMod.Characters;
 using KirbyMod.Mechanics;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -6,6 +7,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Powers;
@@ -93,6 +95,17 @@ public sealed class TestSubjectPower : ModPowerTemplate
     private Data State => GetInternalData<Data>();
 
     protected override object InitInternalData() => new Data();
+
+    /// <summary>Kirby's energy icon for the +2 energy. No smartDescription, so every tip comes through here.</summary>
+    public override LocString Description
+    {
+        get
+        {
+            var text = base.Description;
+            KirbyTheme.AddEnergyPrefix(text);
+            return text;
+        }
+    }
 
     /// <summary>Records one stack put on by <paramref name="physician" /> (the power's amount is added separately).</summary>
     public void AddPhysicianStack(Player physician)

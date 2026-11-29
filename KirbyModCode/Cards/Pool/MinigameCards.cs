@@ -78,7 +78,7 @@ public sealed class QuickDraw() : KirbyCard(0, CardType.Attack, CardRarity.Rare,
 
 /// <summary>百万吨拳击: deal 9(12), or 37(50) when it is exactly the 4th card Kirby plays this turn.</summary>
 [RegisterCard(typeof(KirbyCardPool))]
-public sealed class MegatonPunch() : KirbyCard(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
+public sealed class MegatonPunch() : KirbyCard(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     private const int TargetCount = 4;
 
@@ -114,7 +114,7 @@ public sealed class MegatonPunch() : KirbyCard(1, CardType.Attack, CardRarity.Ra
 /// end of your turn costs you 25(30) HP. The holder shows <see cref="BombHolderPower" />.
 /// </summary>
 [RegisterCard(typeof(KirbyCardPool))]
-public sealed class BombRally() : KirbyCard(1, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy)
+public sealed class BombRally() : KirbyCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     private const int BaseDamage = 25;
     private const int UpgradeDamage = 5;

@@ -42,7 +42,7 @@ public sealed class BubbleStorage() : KirbyCard(1, CardType.Power, CardRarity.Un
 
 /// <summary>超级能力 (power): the next copy ability you gain is gained twice (upgraded: 3 times).</summary>
 [RegisterCard(typeof(KirbyCardPool))]
-public sealed class SuperAbility() : KirbyCard(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
+public sealed class SuperAbility() : KirbyCard(1, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         [IsUpgraded ? HoverTipFactory.FromPower<SuperAbilityPlusPower>() : HoverTipFactory.FromPower<SuperAbilityPower>()];
@@ -58,7 +58,7 @@ public sealed class SuperAbility() : KirbyCard(1, CardType.Power, CardRarity.Unc
 
 /// <summary>大乱斗卡比 (power): copy abilities can coexist. Upgrade: cost 1.</summary>
 [RegisterCard(typeof(KirbyCardPool))]
-public sealed class SmashBrosKirby() : KirbyCard(2, CardType.Power, CardRarity.Uncommon, TargetType.Self)
+public sealed class SmashBrosKirby() : KirbyCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<SmashBrosPower>()];
 

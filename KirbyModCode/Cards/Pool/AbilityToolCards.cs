@@ -30,23 +30,6 @@ public sealed class GalaxyWish() : KirbyCard(1, CardType.Power, CardRarity.Rare,
     }
 }
 
-/// <summary>能力保护罩 (power): gain 4(6) Ability Conservation.</summary>
-[RegisterCard(typeof(KirbyCardPool))]
-public sealed class AbilityShield() : KirbyCard(1, CardType.Power, CardRarity.Common, TargetType.Self)
-{
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<AbilityConservationPower>(4)];
-
-    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<AbilityConservationPower>()];
-
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay cardPlay)
-    {
-        await PowerCmd.Apply<AbilityConservationPower>(ctx, Owner.Creature,
-            DynamicVars[nameof(AbilityConservationPower)].BaseValue, Owner.Creature, this);
-    }
-
-    protected override void OnUpgrade() => DynamicVars[nameof(AbilityConservationPower)].UpgradeValueBy(2);
-}
-
 /// <summary>混合能力 (skill): gain a random copy ability. Upgrade: cost 0.</summary>
 [RegisterCard(typeof(KirbyCardPool))]
 public sealed class MixAbility() : KirbyCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
@@ -55,22 +38,6 @@ public sealed class MixAbility() : KirbyCard(1, CardType.Skill, CardRarity.Uncom
     {
         var kind = Owner.RunState.Rng.CombatCardGeneration.NextItem(CopyAbilities.All);
         await CopyAbilities.Gain(ctx, Owner, kind, upgraded: false, this);
-    }
-
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
-}
-
-/// <summary>帝帝帝吸入 (power): gain Enhanced Inhale. Upgrade: cost 0.</summary>
-[RegisterCard(typeof(KirbyCardPool))]
-public sealed class DededeInhale() : KirbyCard(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
-{
-    public override bool CanBeGeneratedInCombat => false;
-
-    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<EnhancedInhalePower>()];
-
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay cardPlay)
-    {
-        await PowerCmd.Apply<EnhancedInhalePower>(ctx, Owner.Creature, 1, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
@@ -90,9 +57,9 @@ public sealed class UltimateFruit() : KirbyCard(3, CardType.Power, CardRarity.Ra
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
 }
 
-/// <summary>重返梦幻岛: choose 1 of 3 random copy ability cards (upgraded: upgraded ones) and shuffle it into your draw pile. Exhaust.</summary>
+/// <summary>重返梦幻岛 (0 cost): choose 1 of 3 random copy ability cards (upgraded: upgraded ones) and add it into your hand. Exhaust.</summary>
 [RegisterCard(typeof(KirbyCardPool))]
-public sealed class ReturnToDreamLand() : KirbyCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+public sealed class ReturnToDreamLand() : KirbyCard(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
     private const int Choices = 3;
 
@@ -102,7 +69,7 @@ public sealed class ReturnToDreamLand() : KirbyCard(1, CardType.Skill, CardRarit
     {
         var choice = await ChooseAbilityCard(ctx, Owner, IsUpgraded);
         if (choice != null)
-            await CardPileCmd.AddGeneratedCardToCombat(choice, PileType.Draw, Owner, CardPilePosition.Random);
+            await CardPileCmd.AddGeneratedCardToCombat(choice, PileType.Hand, Owner);
     }
 
     /// <summary>Choose 1 of 3 random copy ability cards (all different, upgraded if asked). Also the Copy Ability Potion.</summary>

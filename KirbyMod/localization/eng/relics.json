@@ -1,17 +1,17 @@
 {
   "KIRBY_MOD_RELIC_COPY_ABILITY.title": "Copy Ability",
-  "KIRBY_MOD_RELIC_COPY_ABILITY.description": "[gold]Inhale[/gold] is [gold]Innate[/gold]. When you lose a Copy Ability to damage or by dropping it, return [gold]Inhale[/gold] from your [gold]Exhaust Pile[/gold] to your [gold]Hand[/gold].",
+  "KIRBY_MOD_RELIC_COPY_ABILITY.description": "Whenever you lose a Copy Ability to damage or by dropping it, put [gold]Inhale[/gold] from your [gold]Exhaust Pile[/gold] into your [gold]Hand[/gold].",
   "KIRBY_MOD_RELIC_COPY_ABILITY.flavor": "",
   "KIRBY_MOD_RELIC_ABILITY_PROTECTOR.title": "Ability Protector",
-  "KIRBY_MOD_RELIC_ABILITY_PROTECTOR.description": "At the start of combat, gain {AbilityConservationPower} [gold]Ability Conservation[/gold].",
+  "KIRBY_MOD_RELIC_ABILITY_PROTECTOR.description": "At the start of each combat, gain [blue]{AbilityConservationPower}[/blue] [gold]Ability Conservation[/gold].",
   "KIRBY_MOD_RELIC_ABILITY_PROTECTOR.flavor": "",
   "KIRBY_MOD_RELIC_FRIENDSHIP_STAR.title": "Friendship Star",
-  "KIRBY_MOD_RELIC_FRIENDSHIP_STAR.description": "At the end of your turn, if you dealt no damage this turn, apply {WeakPower} [gold]Weak[/gold] to ALL enemies.",
+  "KIRBY_MOD_RELIC_FRIENDSHIP_STAR.description": "At the end of your turn, if you dealt no damage this turn, apply [blue]{WeakPower}[/blue] [gold]Weak[/gold] to ALL enemies.",
   "KIRBY_MOD_RELIC_FRIENDSHIP_STAR.flavor": "",
   "KIRBY_MOD_RELIC_BOSS_PREP.title": "Boss Prep",
-  "KIRBY_MOD_RELIC_BOSS_PREP.description": "At the start of combat, choose 1 of {Cards} Copy Ability cards to put into your [gold]Hand[/gold]. It costs 0 this turn.",
+  "KIRBY_MOD_RELIC_BOSS_PREP.description": "At the start of each combat, add [blue]1[/blue] of [blue]{Cards}[/blue] random Copy Ability cards into your [gold]Hand[/gold]. It's free to play this turn.",
   "KIRBY_MOD_RELIC_BOSS_PREP.flavor": "",
   "KIRBY_MOD_RELIC_COPY_ESSENCE_DELUXE.title": "Copy Essence Deluxe",
-  "KIRBY_MOD_RELIC_COPY_ESSENCE_DELUXE.description": "[gold]Inhale[/gold] is [gold]Innate[/gold]. When you lose a Copy Ability to damage or by dropping it, return [gold]Inhale[/gold] from your [gold]Exhaust Pile[/gold] to your [gold]Hand[/gold]. Copy Abilities are only lost after taking {HpLoss}+ damage in one turn.",
+  "KIRBY_MOD_RELIC_COPY_ESSENCE_DELUXE.description": "Whenever you lose a Copy Ability to damage or by dropping it, put [gold]Inhale[/gold] from your [gold]Exhaust Pile[/gold] into your [gold]Hand[/gold]. Copy Abilities are only lost if you take [blue]{HpLoss}[/blue] or more damage in one turn.",
   "KIRBY_MOD_RELIC_COPY_ESSENCE_DELUXE.flavor": ""
 }

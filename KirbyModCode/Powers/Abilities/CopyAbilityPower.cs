@@ -87,6 +87,7 @@ public abstract class CopyAbilityPower : ModPowerTemplate
             var player = IsMutable && Owner != null ? Owner.Player : null;
             player ??= LocalContext.GetMe(RunManager.Instance.DebugOnlyGetState());
             text.Add("HeavyHit", player == null ? CopyAbilities.DefaultHeavyHit : CopyAbilities.HeavyHitThreshold(player));
+            KirbyTheme.AddEnergyPrefix(text);
             return text;
         }
     }

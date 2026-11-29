@@ -1,6 +1,5 @@
 using KirbyMod.Cards;
 using KirbyMod.Mechanics;
-using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -14,16 +13,16 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace KirbyMod.Powers;
 
 /// <summary>
-/// 火: when gained, add 4 Burns to hand; at the start of each turn, you may turn up to 2 cards in hand into Burns.
-/// While held, Burns can be played for free.
+/// 火: when gained, add 3 Burns to hand; at the start of each turn, add 1 Burn to hand (upgraded Fire: upgraded Burns).
+/// While held, Burns can be played for free and deal 7 damage (upgraded Burns 10).
 /// </summary>
 [RegisterPower]
 public sealed class FirePower : CopyAbilityPower
 {
-    public const int BurnsOnGain = 4;
-    public const int MaxBurnsPerTurn = 2;
-    public const int BurnDamage = 8;
-    public const int UpgradedBurnDamageBonus = 4;
+    public const int BurnsOnGain = 3;
+    public const int BurnsPerTurn = 1;
+    public const int BurnDamage = 7;
+    public const int UpgradedBurnDamageBonus = 3;
 
     public override CopyAbilityKind Kind => CopyAbilityKind.Fire;
 
@@ -38,12 +37,7 @@ public sealed class FirePower : CopyAbilityPower
         foreach (var burn in burns)
             MakePlayable(burn);
 
-        for (var i = 0; i < BurnsOnGain * GainMultiplier; i++)
-        {
-            var burn = KirbyMouth.CreateCard<Burn>(player, upgraded: false);
-            await CardPileCmd.AddGeneratedCardToCombat(burn, PileType.Hand, player);
-            MakePlayable(burn);
-        }
+        await AddBurns(player, BurnsOnGain * GainMultiplier);
     }
 
     public override Task AfterCardGeneratedForCombat(CardModel card, Player? creator)
@@ -64,7 +58,8 @@ public sealed class FirePower : CopyAbilityPower
     {
         if (cardPlay.Card is Burn && cardPlay.Card.Owner == Owner.Player && cardPlay.Target is { } target)
         {
-            var damage = BurnDamage + (Upgraded ? UpgradedBurnDamageBonus : 0) + Owner.GetPowerAmount<BonfirePower>();
+            var damage = BurnDamage + (cardPlay.Card.IsUpgraded ? UpgradedBurnDamageBonus : 0)
+                         + Owner.GetPowerAmount<BonfirePower>() + Owner.GetPowerAmount<BonfireTurnPower>();
             await DamageCmd.Attack(damage).FromCard(cardPlay.Card, cardPlay).Targeting(target)
                 .WithBurnHit().Execute(choiceContext);
         }
@@ -85,23 +80,17 @@ public sealed class FirePower : CopyAbilityPower
         if (player != Owner.Player)
             return;
 
-        var candidates = PileType.Hand.GetPile(player).Cards.Count(card => card is not Burn);
-        if (candidates == 0)
-            return;
-
-        var chosen = await CardSelectCmd.FromHand(choiceContext, player,
-            new CardSelectorPrefs(SelectionScreenPrompt, 0, Math.Min(candidates, MaxBurnsPerTurn)),
-            card => card is not Burn, this);
-
-        foreach (var card in chosen.ToList())
-            await Ignite(player, card);
+        await AddBurns(player, BurnsPerTurn);
     }
 
-    private async Task Ignite(Player player, CardModel card)
+    private async Task AddBurns(Player player, int count)
     {
-        var burn = KirbyMouth.CreateCard<Burn>(player, upgraded: false);
-        await CardCmd.Transform(card, burn);
-        MakePlayable(burn);
+        for (var i = 0; i < count; i++)
+        {
+            var burn = CreateAbilityCard<Burn>(player);
+            await CardPileCmd.AddGeneratedCardToCombat(burn, PileType.Hand, player);
+            MakePlayable(burn);
+        }
     }
 
     private static void MakePlayable(CardModel burn) => burn.RemoveKeyword(CardKeyword.Unplayable);
